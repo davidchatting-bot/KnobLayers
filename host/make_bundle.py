@@ -3,7 +3,7 @@
 
     make_bundle.py out.bin bottom.png middle.png top.png [--background ffffff]
 
-Each PNG's file name (without .png) is the layer name, e.g. "Red square {rotate=1knob}.png".
+Each PNG's file name (without .png) is the layer name, e.g. "Earth {rotate=-3knob}.png".
 Images are fitted (centred) into the 360x360 canvas and cropped to their visible pixels.
 """
 import struct, sys

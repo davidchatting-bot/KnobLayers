@@ -4,8 +4,8 @@
 // The syntax avoids every character that Windows, macOS or Linux forbid in file names
 // (< > : " / \ | ? *), so the same name works as a PNG file name:
 //
-//     Red square {rotate=1knob; pivot=70,270}
-//     Yellow triangle {rotate=-6seconds; pivot=275,155}
+//     Earth {rotate=-3knob; pivot=180,180}
+//     Ring text {rotate=-6seconds; pivot=180,180}
 //     Background                                  (no braces: the layer stays still)
 //
 // The text before '{' is the display name. Inside: property=value, separated by ';'.

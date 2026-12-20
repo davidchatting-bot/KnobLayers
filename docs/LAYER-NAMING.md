@@ -6,8 +6,8 @@ from a PDF's layers (Illustrator: top-level layers) or from transparent PNG file
 characters that every operating system allows in file names.
 
 ```
-Red square {rotate=1knob; pivot=70,270}.png
-Yellow triangle {rotate=-6seconds; pivot=275,155}.png
+Earth {rotate=-3knob; pivot=180,180}.png
+Ring text {rotate=-6seconds; pivot=180,180}.png
 Background.png
 ```
 

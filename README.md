@@ -6,8 +6,8 @@ exports a layered PDF, or transparent PNGs), name them to say how they move, and
 to the knob from Chrome.
 
 ```
-Red square {rotate=1knob; pivot=70,270}        turns with the knob, about its corner
-Yellow triangle {rotate=-6seconds; pivot=275,155}   turns clockwise once a minute
+Earth {rotate=-3knob; pivot=180,180}           turns with the knob, about the centre
+Ring text {rotate=-6seconds; pivot=180,180}     turns clockwise once a minute
 Background                                     stays still
 ```
 
@@ -20,13 +20,10 @@ Background                                     stays still
    transparent PNGs (the file name is the layer name). Reorder and rename them there.
 3. **Send**. The layers are stored on the knob and survive restarts.
 
-Examples to try:
-- [`examples/rich.pdf`](examples/rich.pdf): a gradient background, a photo of the Earth in a
-  circular mask that turns with the knob, and text round the rim that turns once a minute.
-  Photo: "The Blue Marble", NASA / Apollo 17 crew, 1972, public domain.
-- [`examples/layers.pdf`](examples/layers.pdf): two shapes; the same as PNGs in [`examples/demo-png`](examples/demo-png).
-
-Both PDFs are made by scripts alongside them (`make_rich_pdf.py`, `make_layers_pdf.py`).
+Try [`examples/rich.pdf`](examples/rich.pdf): a gradient background, a photo of the Earth in
+a circular mask that turns with the knob, and text round the rim that turns once a minute.
+It is made by [`examples/make_rich_pdf.py`](examples/make_rich_pdf.py). Photo: "The Blue
+Marble", NASA / Apollo 17 crew, 1972, public domain.
 
 ## Naming layers
 
@@ -67,7 +64,7 @@ Build and flash with [PlatformIO](https://platformio.org/): `pio run -e layervie
 Every push to `main` builds the firmware and publishes the web page with GitHub Actions.
 
 Desktop tools: `cd host && g++ -std=c++11 -O2 -I../lib/layers/src -o compose_host compose_host.cpp ../lib/layers/src/*.cpp -lz`,
-then `python3 make_bundle.py demo.bin ../examples/demo-png/*.png && ./compose_host demo.bin out.png knob=10 seconds=5`.
+then `python3 make_bundle.py my.bin bottom.png top.png && ./compose_host my.bin out.png knob=10 seconds=5`.
 
 ## Hardware notes
 

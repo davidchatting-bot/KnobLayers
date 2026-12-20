@@ -15,8 +15,8 @@ static void check(const char *name, float knob, float secs, const char *disp, fl
   fails += !ok;
 }
 int main() {
-  check("Red square {rotate=1knob; pivot=70,270}", 3, 0, "Red square", 3, 0, 70, 270);
-  check("Yellow triangle {rotate=-6seconds; pivot=275,155}", 0, 10, "Yellow triangle", -60, 0, 275, 155);
+  check("Earth {rotate=-3knob; pivot=180,180}", 3, 0, "Earth", -9, 0, 180, 180);
+  check("Ring text {rotate=-6seconds; pivot=275,155}", 0, 10, "Ring text", -60, 0, 275, 155);
   check("Background", 0, 0, "Background", NAN, 0);
   check("A {rotate=45+3knob}", 2, 0, "A", 51, 0);
   check("A {rotate=0.5(knob+seconds)}", 2, 4, "A", 3, 0);

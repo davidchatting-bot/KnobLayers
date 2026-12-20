@@ -5,8 +5,8 @@
 // survives restarts. The screen shows only the layers; black until a bundle is stored.
 //
 // Layer names make layers move (lib/layers/src/behaviour.h), e.g.
-//   "Red square {rotate=1knob; pivot=70,270}"
-//   "Yellow triangle {rotate=-6seconds; pivot=275,155}"
+//   "Earth {rotate=-3knob; pivot=180,180}"
+//   "Ring text {rotate=-6seconds; pivot=180,180}"
 // Inputs: knob = clicks since the bundle was loaded (right = +); seconds = time since the
 // bundle was loaded (continuous). Naming errors are logged on the serial port as "# ...".
 //
