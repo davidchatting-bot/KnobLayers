@@ -20,7 +20,13 @@ Background                                     stays still
    transparent PNGs (the file name is the layer name). Reorder and rename them there.
 3. **Send**. The layers are stored on the knob and survive restarts.
 
-Try it with [`examples/layers.pdf`](examples/layers.pdf) or the PNGs in [`examples/demo-png`](examples/demo-png).
+Examples to try:
+- [`examples/rich.pdf`](examples/rich.pdf): a gradient background, a photo of the Earth in a
+  circular mask that turns with the knob, and text round the rim that turns once a minute.
+  Photo: "The Blue Marble", NASA / Apollo 17 crew, 1972, public domain.
+- [`examples/layers.pdf`](examples/layers.pdf): two shapes; the same as PNGs in [`examples/demo-png`](examples/demo-png).
+
+Both PDFs are made by scripts alongside them (`make_rich_pdf.py`, `make_layers_pdf.py`).
 
 ## Naming layers
 
