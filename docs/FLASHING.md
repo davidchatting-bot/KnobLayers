@@ -3,7 +3,10 @@
 ## The easy way
 
 Open the KnobLayers web page in Chrome or Edge on a desktop, plug in the knob and click
-**Install**. It writes the layer viewer firmware; layers you have already sent are kept.
+**Connect**. The page asks the knob for its firmware version: if KnobLayers isn't there it
+offers **Install**, and if the site has a newer build it offers **Update**. Either way,
+layers you have already sent are kept. Each build reports its version (the git commit)
+in reply to `HELLO`; builds made locally report `dev` and are never flagged as old.
 
 ## USB-C orientation picks the chip
 

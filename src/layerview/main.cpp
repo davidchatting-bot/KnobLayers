@@ -11,7 +11,7 @@
 // bundle was loaded (continuous). Naming errors are logged on the serial port as "# ...".
 //
 // Serial protocol (115200, lines end in \n; device lines starting with '#' are logs):
-//   HELLO            -> KNOBLAYERS 1
+//   HELLO            -> KNOBLAYERS 1 <firmware version>
 //   PUT <bytes>      -> READY, then the host sends the bundle; the device replies
 //                       ACK <received> after every 1024 bytes and at the end, then
 //                       OK <layers>|<name>|...   or   ERR <message>
@@ -24,6 +24,10 @@
 #include "lcd.h"
 #include "stack.h"
 
+#ifndef KNOBLAYERS_VERSION
+#define KNOBLAYERS_VERSION ""
+#endif
+static const char *VERSION = KNOBLAYERS_VERSION[0] ? KNOBLAYERS_VERSION : "dev";
 static const char *BUNDLE_PATH = "/layers.bin";
 static const size_t MAX_BUNDLE = 6 * 1024 * 1024;
 
@@ -141,7 +145,7 @@ static void finish_upload() {
 static void handle_line(String cmd) {
   cmd.trim();
   if (cmd == "HELLO") {
-    Serial.println("KNOBLAYERS 1");
+    Serial.printf("KNOBLAYERS 1 %s\n", VERSION);
   } else if (cmd.startsWith("PUT ")) {
     size_t n = strtoul(cmd.c_str() + 4, nullptr, 10);
     if (n == 0 || n > MAX_BUNDLE) { Serial.printf("ERR size must be 1..%u bytes\n", (unsigned)MAX_BUNDLE); return; }

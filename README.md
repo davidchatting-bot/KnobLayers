@@ -13,10 +13,12 @@ Background                                     stays still
 
 **Web page: https://davidchatting-bot.github.io/KnobLayers/** (Chrome or Edge on a desktop)
 
-1. **Install** the firmware (once), over USB.
+1. **Connect** the knob over USB. The page checks its firmware and offers to **install**
+   KnobLayers, or **update** it when the site has a newer version (stored layers are kept).
+   Once Chrome has permission for the knob, this happens by itself when the page opens.
 2. **Add layers**: drop in a PDF (each layer of its first page becomes a layer) and/or
    transparent PNGs (the file name is the layer name). Reorder and rename them there.
-3. **Connect** and **send**. The layers are stored on the knob and survive restarts.
+3. **Send**. The layers are stored on the knob and survive restarts.
 
 Try it with [`examples/layers.pdf`](examples/layers.pdf) or the PNGs in [`examples/demo-png`](examples/demo-png).
 

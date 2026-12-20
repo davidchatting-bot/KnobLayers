@@ -66,22 +66,23 @@
     to make it move: see <a href="https://github.com/davidchatting-bot/KnobLayers/blob/main/docs/LAYER-NAMING.md">how to name layers</a>,
     or try the <a href="examples/layers.pdf">example PDF</a>.</p>
 
-  <div class="card" id="s0">
+  <div class="card" id="s1">
     <div class="step">
-      <div class="num">0</div>
-      <div class="grow"><div class="title">Install the firmware (once)</div>
-        <div class="hint">Plug in USB-C (ESP32-S3 side), then choose the "USB JTAG/serial debug unit" port. Layers already on the knob are kept.</div></div>
-      <esp-web-install-button manifest="manifest.json" id="install">
-        <button slot="activate">Install</button>
+      <div class="num">1</div>
+      <div class="grow"><div class="title">Connect the knob</div>
+        <div class="hint" id="conn">Plug in USB-C (ESP32-S3 side) and choose the "USB JTAG/serial debug unit" port. This also checks the firmware.</div></div>
+      <button id="connect">Connect</button>
+      <esp-web-install-button manifest="manifest.json" id="install" hidden>
+        <button slot="activate" id="install-label">Install</button>
         <span slot="unsupported" class="hint">Installing needs Chrome or Edge on a desktop.</span>
         <span slot="not-allowed" class="hint">Installing needs the page served over https.</span>
       </esp-web-install-button>
     </div>
   </div>
 
-  <div class="card" id="s1">
+  <div class="card" id="s2">
     <div class="step">
-      <div class="num">1</div>
+      <div class="num">2</div>
       <div class="grow"><div class="title">Add layers</div>
         <div class="hint">A PDF (each layer of its first page becomes a layer) and/or transparent PNGs, whose file names are the layer names. The canvas is 360 × 360.</div></div>
     </div>
@@ -94,14 +95,6 @@
         <ul id="list"></ul>
         <p><label class="bgpick">Background <input type="color" id="bg" value="#ffffff"></label></p>
       </div>
-    </div>
-  </div>
-
-  <div class="card" id="s2">
-    <div class="step">
-      <div class="num">2</div>
-      <div class="grow"><div class="title">Connect the knob</div><div class="hint" id="conn">Plug in USB-C (ESP32-S3 side) with the layer viewer firmware.</div></div>
-      <button id="connect">Connect</button>
     </div>
   </div>
 
@@ -200,7 +193,7 @@ async function addFiles(files) {
 
 function showStack() {
   $('stack').hidden = layers.length === 0;
-  setDone('s1', layers.length > 0);
+  setDone('s2', layers.length > 0);
   const list = $('list');
   list.innerHTML = '';
   for (let k = layers.length - 1; k >= 0; k--) {
@@ -302,7 +295,15 @@ async function readLoop() {
   finally { reader.releaseLock(); reader = null; }
 }
 
-// Let go of the port (the installer needs it).
+// ---------------------------------------------------------------- firmware check
+let latest = null;       // version on this site (from the installer's manifest)
+let installing = false;  // the installer has the port: don't grab it on re-plug/reset
+const latestReady = fetch('manifest.json').then(r => r.json()).then(m => { latest = m.version; }).catch(() => {});
+
+function status(text) { $('conn').textContent = text; }
+function offerInstall(label) { $('install-label').textContent = label; $('install').hidden = false; }
+
+// Let go of the port (the installer needs it, or the knob didn't answer).
 async function disconnect() {
   if (!port) return;
   const p = port;
@@ -311,33 +312,58 @@ async function disconnect() {
   try { if (writer) writer.releaseLock(); } catch (_) {}
   writer = null;
   try { await p.close(); } catch (_) {}
-  $('conn').textContent = 'Disconnected.'; $('connect').textContent = 'Connect'; $('connect').disabled = false;
-  setDone('s2', false); refresh();
+  $('connect').textContent = 'Connect'; $('connect').disabled = false;
+  setDone('s1', false); refresh();
 }
 const enc = new TextEncoder();
 const writeText = (s) => writer.write(enc.encode(s));
 
-async function connect() {
+// Connect and check the firmware. `known`: a port Chrome already allows (no prompt).
+async function connect(known) {
+  if (port || installing) return;
   try {
-    port = await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] });
+    port = known || await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] });
     await port.open({ baudRate: 115200 });
     writer = port.writable.getWriter();
     readLoop();
     await new Promise(r => setTimeout(r, 300));
-    const hello = waitFor(l => l.startsWith('KNOBLAYERS'), 3000);
-    await writeText('HELLO\n');
-    await hello;
-    $('conn').textContent = 'Connected.';
+    let hello = null;
+    try {
+      const h = waitFor(l => l.startsWith('KNOBLAYERS'), 2500);
+      await writeText('HELLO\n');
+      hello = await h;
+    } catch (_) {}
+    if (!hello) {
+      await disconnect();
+      status("KnobLayers isn't installed on this knob (or the USB-C plug is the other way round). Install it, then it connects by itself.");
+      offerInstall('Install');
+      return;
+    }
+    const version = hello.split(' ')[2];   // missing on the first releases
+    await latestReady;
     $('connect').textContent = 'Connected';
     $('connect').disabled = true;
-    setDone('s2', true);
+    setDone('s1', true);
+    if (latest && version !== latest && version !== 'dev') {
+      status(`Connected. KnobLayers ${version || '(an older version)'} is installed; ${latest} is available.`);
+      offerInstall('Update');
+    } else {
+      status(`Connected: KnobLayers ${version || ''}${latest && version === latest ? ' (up to date)' : ''}.`);
+      $('install').hidden = true;
+    }
   } catch (e) {
-    $('conn').textContent = e.name === 'NotFoundError' ? 'No port chosen.' :
-      'Could not talk to the knob (' + e.message + '). Is the layer viewer firmware on it, and the plug the ESP32-S3 way round?';
     if (port) { try { writer && writer.releaseLock(); await port.close(); } catch (_) {} }
     port = null; writer = null;
+    status(e.name === 'NotFoundError' ? 'No port chosen.' : 'Could not open the port (' + e.message + ').');
   }
   refresh();
+}
+
+// Connect without asking to a knob Chrome already has permission for.
+async function reconnect() {
+  if (!navigator.serial || port || installing) return;
+  const ports = (await navigator.serial.getPorts()).filter(p => p.getInfo().usbVendorId === 0x303a);
+  if (ports.length === 1) connect(ports[0]);
 }
 
 async function send() {
@@ -376,8 +402,13 @@ async function send() {
 }
 
 if (!('serial' in navigator)) { $('nosupport').hidden = false; $('connect').disabled = true; }
-$('connect').onclick = connect;
-$('install').addEventListener('click', disconnect, true);   // before the installer opens the port
+$('connect').onclick = () => connect();
+$('install').addEventListener('click', () => { installing = true; disconnect(); }, true);   // before the installer opens the port
+// The installer's dialog is removed from the page when it closes: then check again.
+new MutationObserver(muts => {
+  for (const m of muts) for (const n of m.removedNodes)
+    if (n.tagName === 'EWT-INSTALL-DIALOG') { installing = false; status('Checking the knob…'); setTimeout(reconnect, 1500); }
+}).observe(document.body, { childList: true });
 $('send').onclick = send;
 $('bg').oninput = showStack;
 $('drop').onclick = () => $('file').click();
@@ -385,13 +416,17 @@ $('file').onchange = (e) => { addFiles([...e.target.files]); e.target.value = ''
 $('drop').ondragover = (e) => { e.preventDefault(); $('drop').classList.add('over'); };
 $('drop').ondragleave = () => $('drop').classList.remove('over');
 $('drop').ondrop = (e) => { e.preventDefault(); $('drop').classList.remove('over'); addFiles([...e.dataTransfer.files]); };
-if (navigator.serial) navigator.serial.addEventListener('disconnect', (e) => {
-  if (e.target === port) {
+if (navigator.serial) {
+  navigator.serial.addEventListener('disconnect', (e) => {
+    if (e.target !== port) return;
     port = null; writer = null;
-    $('conn').textContent = 'Disconnected.'; $('connect').textContent = 'Connect'; $('connect').disabled = false;
-    setDone('s2', false); refresh();
-  }
-});
+    status('Disconnected.'); $('connect').textContent = 'Connect'; $('connect').disabled = false;
+    setDone('s1', false); refresh();
+  });
+  // a knob we already have permission for was plugged in (or restarted): check it
+  navigator.serial.addEventListener('connect', () => setTimeout(reconnect, 800));
+  reconnect();   // and check straight away if one is already there
+}
 </script>
 </body>
 </html>

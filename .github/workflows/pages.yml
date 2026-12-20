@@ -27,7 +27,8 @@ jobs:
           path: ~/.platformio
           key: pio-${{ hashFiles('platformio.ini') }}
       - run: pip install platformio
-      - run: pio run -e layerview
+      - run: echo "KNOBLAYERS_VERSION=${GITHUB_SHA::7}" >> $GITHUB_ENV
+      - run: pio run -e layerview   # the firmware reports KNOBLAYERS_VERSION to the web page
       # The web page, the firmware parts at their flash offsets, and an ESP Web Tools
       # manifest. Parts are flashed separately (not as one image from 0x0 to the end) so
       # the layers stored in the LittleFS partition survive a firmware update.
@@ -42,7 +43,7 @@ jobs:
           cat > _site/manifest.json <<JSON
           {
             "name": "KnobLayers",
-            "version": "${GITHUB_SHA::7}",
+            "version": "$KNOBLAYERS_VERSION",
             "new_install_prompt_erase": false,
             "builds": [{
               "chipFamily": "ESP32-S3",
